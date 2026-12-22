@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Bot, Send } from "lucide-react";
 import Panel from "../../components/common/Panel";
 import { requestMaintenanceAnalysis } from "../../services/apiClient";
+import { buildAssistantContext } from "./assistantContext";
 
 export default function AssistantPage({ latest, history, faults, dataMode, assistantAvailable }) {
   const [question, setQuestion] = useState("");
@@ -16,13 +17,13 @@ export default function AssistantPage({ latest, history, faults, dataMode, assis
     }
     setBusy(true); setError(""); setAnswer("");
     try {
-      const result = await requestMaintenanceAnalysis({
+      const result = await requestMaintenanceAnalysis(buildAssistantContext({
         question: question.trim() || "Summarise the current operating condition and suggested checks.",
         data_source: dataMode,
-        latest: latest ? { timestamp_ms: latest.timestamp_ms, drive: latest.drive, temperature: latest.temperature, vibration: latest.vibration, quality: latest.quality, simulation: latest.simulation } : null,
-        history: history.slice(-30).map(({ timestamp_ms, drive, temperature, vibration, quality, simulation }) => ({ timestamp_ms, drive, temperature, vibration, quality, simulation })),
-        faults: faults.slice(0, 20).map(({ timestamp_ms, alarm_word, warning_word, state, description, simulated }) => ({ timestamp_ms, alarm_word, warning_word, state, description, simulated }))
-      });
+        latest,
+        history,
+        faults
+      }));
       setAnswer(result.analysis || "No analysis was returned.");
     } catch (nextError) { setError(nextError.message); }
     finally { setBusy(false); }

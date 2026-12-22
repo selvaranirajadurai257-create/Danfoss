@@ -7,5 +7,7 @@ export const maintenanceRequestSchema = z.object({
   data_source: z.enum(["hardware", "simulated"]).default("hardware"),
   latest: record.nullable(),
   history: z.array(record).max(60),
-  faults: z.array(record).max(40)
+  history_summary: record.optional(),
+  faults: z.array(record).max(40),
+  fault_summary: record.optional()
 });

@@ -1,6 +1,7 @@
 import { Activity, BellRing, Bot, Gauge, HeartPulse, LineChart, Settings, Thermometer, Vibrate } from "lucide-react";
 import StatusBadge from "../common/StatusBadge";
 import DataSourceBanner from "../common/DataSourceBanner";
+import InstallAppButton from "../common/InstallAppButton";
 
 const items = [
   ["overview", "Overview", Gauge],
@@ -35,6 +36,7 @@ export default function AppShell({ view, setView, connectionState, dataMode, use
           ))}
         </nav>
         <div className="sidebar-footer">
+          <InstallAppButton />
           <StatusBadge state={connectionState} />
           <span className="user-email">{user?.email || "Authenticated user"}</span>
           <button className="button button-ghost" onClick={onLogout}>Sign out</button>
@@ -43,7 +45,7 @@ export default function AppShell({ view, setView, connectionState, dataMode, use
       <main className="main-content">
         <header className="mobile-header">
           <div className="brand"><div className="brand-mark">DF</div><strong>Drive Monitor</strong></div>
-          <StatusBadge state={connectionState} />
+          <div className="mobile-header__actions"><InstallAppButton /><StatusBadge state={connectionState} /></div>
         </header>
         <nav className="mobile-nav" aria-label="Mobile navigation">
           <label htmlFor="mobile-view">Section</label>

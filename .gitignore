@@ -28,6 +28,7 @@ frontend/dist/
 backend/dist/
 coverage/
 .vite/
+.firebase/
 
 # Operating-system files
 .DS_Store
