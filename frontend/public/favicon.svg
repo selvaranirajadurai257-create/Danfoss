@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Danfoss Drive Monitor">
+  <rect width="64" height="64" rx="14" fill="#0b1220"/>
+  <path d="M17 17h14c10 0 17 6 17 15s-7 15-17 15H17V17Zm12 22c6 0 10-2 10-7s-4-7-10-7h-4v14h4Z" fill="#38bdf8"/>
+  <path d="M16 12h32" stroke="#22d3ee" stroke-width="4" stroke-linecap="round"/>
+</svg>

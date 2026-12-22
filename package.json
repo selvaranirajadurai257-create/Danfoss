@@ -1,0 +1,33 @@
+{
+  "name": "danfoss-drive-monitoring",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Centralized monitoring platform for a Danfoss FC 302 drive",
+  "engines": {
+    "node": "22.x",
+    "npm": ">=10 <11"
+  },
+  "overrides": {
+    "@firebase/app": "0.16.1",
+    "@firebase/app-compat": "0.5.17",
+    "@firebase/component": "0.7.5",
+    "@firebase/database": "1.1.5",
+    "@firebase/database-compat": "2.1.7",
+    "@firebase/database-types": "1.0.22",
+    "@firebase/util": "1.15.3"
+  },
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev:frontend": "npm --workspace frontend run dev",
+    "dev:backend": "npm --workspace backend run dev",
+    "build:frontend": "npm --workspace frontend run build",
+    "start:backend": "npm --workspace backend run start",
+    "test": "npm run test:contract && npm run test:simulation && npm run test:exports && npm --workspaces run test",
+    "test:contract": "node tests/contract/monitoring-contract.test.mjs",
+    "test:simulation": "node tests/simulation/simulation.test.mjs",
+    "test:exports": "node tests/exports/export.test.mjs"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "rules": {
+    "drivers": {
+      "$driverId": {
+        ".read": "auth != null",
+        ".write": false,
+        "history": {
+          ".indexOn": ["timestamp_ms"]
+        },
+        "faults": {
+          ".indexOn": ["timestamp_ms"]
+        }
+      }
+    }
+  }
+}

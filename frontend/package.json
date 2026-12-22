@@ -1,0 +1,30 @@
+{
+  "name": "danfoss-drive-monitoring-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node ../tests/frontend/frontend.test.mjs"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "6.4.0",
+    "@firebase/app": "0.16.1",
+    "@firebase/auth": "1.13.5",
+    "@firebase/database": "1.1.5",
+    "lucide-react": "1.95.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "recharts": "3.11.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "autoprefixer": "10.7.1",
+    "postcss": "8.5.35",
+    "tailwindcss": "4.3.5",
+    "vite": "8.4.5",
+    "vite-plugin-pwa": "2.0.0"
+  }
+}

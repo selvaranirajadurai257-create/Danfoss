@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/danfoss-drive-monitoring/monitoring-record.schema.json",
+  "title": "Danfoss FC 302 monitoring record",
+  "type": "object",
+  "required": [
+    "device_id",
+    "timestamp_ms",
+    "acquisition_start_ms",
+    "acquisition_duration_ms",
+    "drive",
+    "temperature",
+    "vibration",
+    "quality"
+  ],
+  "properties": {
+    "device_id": { "type": "string" },
+    "timestamp_ms": { "type": "integer" },
+    "acquisition_start_ms": { "type": "integer" },
+    "acquisition_duration_ms": { "type": "number" },
+    "drive": { "type": "object" },
+    "temperature": { "type": "object" },
+    "vibration": { "type": "object" },
+    "quality": { "type": "object" },
+    "fault_event": { "type": "object" }
+  },
+  "additionalProperties": true
+}

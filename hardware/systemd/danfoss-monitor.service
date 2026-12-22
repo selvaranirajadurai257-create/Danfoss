@@ -1,0 +1,19 @@
+[Unit]
+Description=Danfoss FC 302 hardware monitoring service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+Group=pi
+WorkingDirectory=/opt/danfoss-drive-monitoring
+ExecStart=/usr/bin/python3 /opt/danfoss-drive-monitoring/danfoss_monitor.py
+EnvironmentFile=-/etc/danfoss-drive-monitoring/monitor.env
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
