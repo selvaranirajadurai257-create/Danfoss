@@ -7,10 +7,28 @@ const numberFromEnv = (key, fallback) => {
   return Number.isFinite(value) ? value : fallback;
 };
 
+const splitOrigins = (value) => String(value || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+const configuredFrontendOrigins = [
+  ...splitOrigins(process.env.FRONTEND_ORIGIN),
+  ...splitOrigins(process.env.FRONTEND_ORIGINS)
+];
+
+const frontendOrigins = [...new Set([
+  ...configuredFrontendOrigins,
+  ...(nodeEnv === "development" ? ["http://localhost:5173"] : []),
+  "https://danfossdrives.web.app",
+  "https://drivepro-4b150.web.app"
+])];
+
 export const env = Object.freeze({
   nodeEnv,
   port: numberFromEnv("PORT", 3001),
-  frontendOrigin: process.env.FRONTEND_ORIGIN || (nodeEnv === "production" ? "" : "http://localhost:5173"),
+  frontendOrigin: frontendOrigins[0] || "",
+  frontendOrigins: Object.freeze(frontendOrigins),
   firebaseDatabaseUrl: process.env.FIREBASE_DATABASE_URL || "",
   groqApiKey: process.env.GROQ_API_KEY || "",
   groqModel: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",

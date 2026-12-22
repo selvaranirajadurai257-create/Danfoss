@@ -8,7 +8,17 @@ import { errorHandler } from "./middleware/errorHandler.js";
 
 export const app = express();
 app.use(helmet());
-app.use(cors({ origin: env.frontendOrigin, methods: ["GET", "POST"], allowedHeaders: ["Content-Type", "Authorization"] }));
+const corsOptions = {
+  origin: (requestOrigin, callback) => {
+    // Non-browser requests have no Origin header and remain usable for health checks.
+    callback(null, !requestOrigin || env.frontendOrigins.includes(requestOrigin));
+  },
+  methods: ["GET", "POST", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  optionsSuccessStatus: 204
+};
+app.use(cors(corsOptions));
+app.options(/.*/, cors(corsOptions));
 app.use(express.json({ limit: "100kb" }));
 app.get("/", (_request, response) => response.json({ service: "Danfoss Drive Monitoring API", status: "ok" }));
 app.use("/health", healthRoutes);

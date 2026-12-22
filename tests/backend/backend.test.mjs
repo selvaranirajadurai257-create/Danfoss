@@ -122,6 +122,21 @@ try {
   const cors = await fetch(`${baseUrl}/health`, { headers: { Origin: "http://localhost:5173" } });
   assert.equal(cors.headers.get("access-control-allow-origin"), "http://localhost:5173");
 
+  const productionCors = await fetch(`${baseUrl}/health`, { headers: { Origin: "https://danfossdrives.web.app" } });
+  assert.equal(productionCors.headers.get("access-control-allow-origin"), "https://danfossdrives.web.app");
+
+  const preflight = await fetch(`${baseUrl}/api/maintenance/analyze`, {
+    method: "OPTIONS",
+    headers: {
+      Origin: "https://danfossdrives.web.app",
+      "Access-Control-Request-Method": "POST",
+      "Access-Control-Request-Headers": "authorization,content-type"
+    }
+  });
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get("access-control-allow-origin"), "https://danfossdrives.web.app");
+  assert.match(preflight.headers.get("access-control-allow-headers") || "", /Authorization/i);
+
   const unauthenticated = await fetch(`${baseUrl}/api/maintenance/analyze`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
