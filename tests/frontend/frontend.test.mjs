@@ -10,6 +10,7 @@ const packageJson = JSON.parse(read("frontend/package.json"));
 const shell = read("frontend/src/components/layout/AppShell.jsx");
 const installButton = read("frontend/src/components/common/InstallAppButton.jsx");
 const installHook = read("frontend/src/hooks/useInstallPrompt.js");
+const assistantPage = read("frontend/src/features/assistant/AssistantPage.jsx");
 const index = read("frontend/index.html");
 const viteConfig = read("frontend/vite.config.js");
 const client = read("frontend/src/services/firebase/client.js");
@@ -40,6 +41,11 @@ assert.doesNotMatch(client, /set\(|push\(|update\(|remove\(/);
 assert.match(viteConfig, /runtimeCaching:\s*\[\]/);
 assert.match(viteConfig, /display:\s*\"standalone\"/);
 assert.match(viteConfig, /#0b1220/);
+assert.match(assistantPage, /data_source: "hardware"/);
+assert.match(assistantPage, /buildAssistantContext/);
+assert.match(assistantPage, /FIREBASE HARDWARE DATA/);
+assert.match(assistantPage, /SIMULATED DATA/);
+assert.match(assistantPage, /latest_timestamp_ms/);
 
 const history = Array.from({ length: 40 }, (_, index) => ({
   timestamp_ms: index + 1,

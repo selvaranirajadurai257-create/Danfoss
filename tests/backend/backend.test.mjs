@@ -1,6 +1,98 @@
 import assert from "node:assert/strict";
 import { app } from "../../backend/src/app.js";
 import { buildMaintenanceContext, maintenanceContextLimits } from "../../backend/src/services/maintenanceContext.js";
+import { HARDWARE_FIREBASE_PATHS, buildHardwareMaintenanceContext } from "../../backend/src/services/firebaseMaintenanceData.js";
+import { isGroqTokenLimitError, resolveMaintenanceContext } from "../../backend/src/services/groqService.js";
+
+function createMockDatabase(nodes, shouldFail = false) {
+  let reads = 0;
+  return {
+    get reads() { return reads; },
+    ref(path) {
+      return {
+        once: async () => {
+          reads += 1;
+          if (shouldFail) throw new Error("mock Firebase connection failure");
+          return { val: () => nodes[path] };
+        }
+      };
+    }
+  };
+}
+
+const firebaseLatest = {
+  timestamp_ms: 1700000000000,
+  drive: { current_a: 4.8, frequency_hz: 50 },
+  temperature: { motor_surface_c: 42 }
+};
+const firebaseHistory = Object.fromEntries(Array.from({ length: 20 }, (_, index) => [
+  `reading-${index}`,
+  { timestamp_ms: 1699990000000 + index * 60000, drive: { current_a: 4.8 + index / 100 }, temperature: { motor_surface_c: 42 + index / 10 } }
+]));
+const firebaseFaults = Object.fromEntries(Array.from({ length: 15 }, (_, index) => [
+  `fault-${index}`,
+  { timestamp_ms: 1699990000000 + index * 60000, state: index % 2 ? "CLEARED" : "WARNING", alarm_word: index }
+]));
+const mockDatabase = createMockDatabase({
+  [HARDWARE_FIREBASE_PATHS.latest]: firebaseLatest,
+  [HARDWARE_FIREBASE_PATHS.history]: firebaseHistory,
+  [HARDWARE_FIREBASE_PATHS.faults]: firebaseFaults
+});
+
+const hardwareResolution = await resolveMaintenanceContext({
+  question: "What is the latest motor current and temperature?",
+  data_source: "hardware",
+  latest: { timestamp_ms: 1700000000000, drive: { current_a: 9.5 }, temperature: { motor_surface_c: 65 } },
+  history: [],
+  faults: []
+}, { database: mockDatabase });
+assert.equal(hardwareResolution.context.latest.drive.current_a, 4.8);
+assert.equal(hardwareResolution.context.latest.temperature.motor_surface_c, 42);
+assert.equal(hardwareResolution.context.data_source_label, "FIREBASE HARDWARE DATA");
+assert.doesNotMatch(JSON.stringify(hardwareResolution.context), /9\.5|65/);
+assert.equal(hardwareResolution.metadata.data_source, "FIREBASE HARDWARE DATA");
+assert.equal(hardwareResolution.metadata.history_records, 20);
+assert.equal(hardwareResolution.metadata.fault_records, 15);
+assert.equal(mockDatabase.reads, 3);
+assert.equal(hardwareResolution.context.history.length, 15);
+assert.equal(hardwareResolution.context.faults.length, 12);
+assert.equal(hardwareResolution.context.history_summary.count, 5);
+
+const simulatedResolution = await resolveMaintenanceContext({
+  question: "What is the latest motor current and temperature?",
+  data_source: "simulated",
+  latest: { timestamp_ms: 1700000000000, drive: { current_a: 9.5 }, temperature: { motor_surface_c: 65 }, simulation: { simulated: true } },
+  history: [],
+  faults: []
+}, { database: { ref: () => { throw new Error("simulation must not read Firebase"); } } });
+assert.equal(simulatedResolution.context.latest.drive.current_a, 9.5);
+assert.equal(simulatedResolution.context.latest.temperature.motor_surface_c, 65);
+assert.equal(simulatedResolution.context.data_source_label, "SIMULATED DATA");
+assert.equal(simulatedResolution.metadata.data_source, "SIMULATED DATA");
+
+await assert.rejects(
+  () => buildHardwareMaintenanceContext({ question: "test" }, createMockDatabase({
+    [HARDWARE_FIREBASE_PATHS.latest]: null,
+    [HARDWARE_FIREBASE_PATHS.history]: null,
+    [HARDWARE_FIREBASE_PATHS.faults]: null
+  })),
+  (error) => error.code === "FIREBASE_NO_HARDWARE_DATA" && error.status === 404
+);
+assert.equal(isGroqTokenLimitError({ status: 413 }), true);
+assert.equal(isGroqTokenLimitError(new Error("TPM token limit exceeded")), true);
+assert.equal(isGroqTokenLimitError(new Error("temporary upstream failure")), false);
+await assert.rejects(
+  () => buildHardwareMaintenanceContext({ question: "test" }, createMockDatabase({}, true)),
+  (error) => error.code === "FIREBASE_DATA_UNAVAILABLE" && error.status === 503
+);
+await assert.rejects(
+  () => buildHardwareMaintenanceContext({ question: "test" }, createMockDatabase({
+    [HARDWARE_FIREBASE_PATHS.latest]: { timestamp_ms: "invalid", drive: { current_a: 4.8 } },
+    [HARDWARE_FIREBASE_PATHS.history]: { invalid: { timestamp_ms: "invalid" } },
+    [HARDWARE_FIREBASE_PATHS.faults]: {}
+  })),
+  (error) => error.code === "FIREBASE_NO_HARDWARE_DATA" && error.status === 404
+);
 
 const rawHistory = Array.from({ length: 60 }, (_, index) => ({
   timestamp_ms: index + 1,

@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "test": "node ../tests/backend/backend.test.mjs"
+    "test": "node ../tests/backend/backend.test.mjs && node ../tests/backend/test-data-generator.test.mjs"
   },
   "dependencies": {
     "@firebase/app": "0.16.1",
